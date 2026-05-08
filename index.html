@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生人生ゲーム</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:sans-serif;
+background:linear-gradient(135deg,#ffb8f0,#b9dcff,#c8ffcc);
+padding:10px;
+overflow-x:hidden;
+}
+
+/* 全体 */
+
+#game{
+max-width:1000px;
+margin:auto;
+background:white;
+border-radius:20px;
+padding:12px;
+box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+/* キャラ選択 */
+
+#characterSelect{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#ffb8f0,#b9dcff,#c8ffcc);
+z-index:999;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+padding:15px;
+overflow-y:auto;
+}
+
+#characterSelect h1{
+font-size:34px;
+margin-bottom:10px;
+text-align:center;
+}
+
+#characterSelect p{
+font-size:16px;
+margin-bottom:20px;
+}
+
+#characterGrid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+width:100%;
+max-width:500px;
+}
+
+.characterCard{
+background:white;
+border-radius:18px;
+padding:14px;
+text-align:center;
+cursor:pointer;
+border:4px solid transparent;
+transition:.2s;
+}
+
+.characterCard.selected{
+border-color:yellow;
+transform:scale(1.05);
+}
+
+.characterIcon{
+font-size:44px;
+}
+
+.characterName{
+font-size:20px;
+font-weight:bold;
+}
+
+.characterJob{
+font-size:12px;
+color:#666;
+margin-top:5px;
+}
+
+#startBtn{
+margin-top:20px;
+width:100%;
+max-width:400px;
+padding:16px;
+font-size:22px;
+border:none;
+border-radius:15px;
+background:linear-gradient(135deg,#ff5fd2,#8f4dff);
+color:white;
+}
+
+/* 上 */
+
+#top{
+display:flex;
+flex-direction:column;
+gap:12px;
+margin-bottom:15px;
+}
+
+#playerArea{
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+.avatar{
+width:65px;
+height:65px;
+border-radius:15px;
+background:linear-gradient(135deg,#ffcf6d,#ff7ac6);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:34px;
+color:white;
+}
+
+#playerName{
+font-size:24px;
+font-weight:bold;
+}
+
+#playerJob{
+font-size:13px;
+color:#666;
+}
+
+#turn{
+background:#f0e1ff;
+padding:12px;
+border-radius:15px;
+text-align:center;
+font-size:18px;
+font-weight:bold;
+color:#7b2fd8;
+}
+
+/* ステータス */
+
+#stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:8px;
+margin-bottom:15px;
+}
+
+.stat{
+padding:12px;
+border-radius:15px;
+color:white;
+}
+
+.stat h3{
+font-size:14px;
+margin-bottom:5px;
+}
+
+.value{
+font-size:30px;
+font-weight:bold;
+}
+
+.money{
+background:#ffbf00;
+}
+
+.study{
+background:#3c8dff;
+}
+
+.love{
+background:#ff4da0;
+}
+
+.happy{
+background:#36b336;
+}
+
+/* イベント */
+
+#event{
+background:#fff3bf;
+border:5px solid #ffbf00;
+border-radius:20px;
+padding:18px;
+margin-bottom:15px;
+}
+
+#eventTitle{
+font-size:28px;
+font-weight:bold;
+margin-bottom:10px;
+color:#9b5c00;
+}
+
+#eventText{
+font-size:18px;
+line-height:1.5;
+}
+
+#eventEffect{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:12px;
+}
+
+.effect{
+background:white;
+padding:8px 12px;
+border-radius:999px;
+font-size:14px;
+font-weight:bold;
+}
+
+#choices{
+display:grid;
+grid-template-columns:1fr;
+gap:10px;
+margin-top:15px;
+}
+
+.choiceBtn{
+padding:14px;
+border:none;
+border-radius:14px;
+background:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.choiceBtn:hover{
+background:#ffe98d;
+}
+
+/* ボード */
+
+#board{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:6px;
+margin-bottom:15px;
+}
+
+.cell{
+aspect-ratio:1/1;
+border-radius:12px;
+padding:4px;
+position:relative;
+color:white;
+}
+
+.icon{
+font-size:18px;
+}
+
+.label{
+position:absolute;
+bottom:4px;
+left:4px;
+right:4px;
+font-size:8px;
+line-height:1.2;
+font-weight:bold;
+}
+
+.num{
+position:absolute;
+top:3px;
+right:4px;
+font-size:8px;
+font-weight:bold;
+}
+
+.active{
+border:3px solid yellow;
+}
+
+.playerIcons{
+display:flex;
+gap:2px;
+margin-top:2px;
+}
+
+.playerBubble{
+background:white;
+color:black;
+padding:1px 4px;
+border-radius:999px;
+font-size:10px;
+}
+
+/* 色 */
+
+.c1{background:#ffb347;}
+.c2{background:#34c38f;}
+.c3{background:#4b8dff;}
+.c4{background:#ff66b2;}
+.c5{background:#9858ff;}
+.c6{background:#ff5e57;}
+
+/* 下 */
+
+#controls{
+background:#f5f5f5;
+padding:15px;
+border-radius:18px;
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+#dice{
+font-size:48px;
+text-align:center;
+}
+
+#rollBtn{
+width:100%;
+padding:16px;
+border:none;
+border-radius:15px;
+background:linear-gradient(135deg,#ff5fd2,#8f4dff);
+color:white;
+font-size:22px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- キャラ選択 -->
+
+<div id="characterSelect">
+
+<h1>🎮 キャラクター選択</h1>
+
+<p>2人選んでスタート！</p>
+
+<div id="characterGrid"></div>
+
+<button id="startBtn" onclick="startGame()">
+ゲームスタート
+</button>
+
+</div>
+
+<!-- ゲーム -->
+
+<div id="game">
+
+<div id="top">
+
+<div id="playerArea">
+
+<div class="avatar">👧</div>
+
+<div>
+<div id="playerName">ヒマリ</div>
+<div id="playerJob">お嬢様</div>
+</div>
+
+</div>
+
+<div id="turn">
+<span id="turnText">ヒマリのターン</span>
+</div>
+
+</div>
+
+<!-- ステータス -->
+
+<div id="stats">
+
+<div class="stat money">
+<h3>💰 お金</h3>
+<div class="value" id="money">5</div>
+</div>
+
+<div class="stat study">
+<h3>📚 キャリア</h3>
+<div class="value" id="study">50</div>
+</div>
+
+<div class="stat love">
+<h3>💕 恋愛</h3>
+<div class="value" id="love">0</div>
+</div>
+
+<div class="stat happy">
+<h3>😊 幸福度</h3>
+<div class="value" id="happy">50</div>
+</div>
+
+</div>
+
+<!-- イベント -->
+
+<div id="event">
+
+<div id="eventTitle">
+🌟 ゲームスタート！
+</div>
+
+<div id="eventText">
+大学生活を楽しもう！
+</div>
+
+<div id="eventEffect"></div>
+
+<div id="choices"></div>
+
+</div>
+
+<!-- ボード -->
+
+<div id="board"></div>
+
+<!-- 下 -->
+
+<div id="controls">
+
+<div id="dice">🎲</div>
+
+<button id="rollBtn" onclick="rollDice()">
+サイコロを振る
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* キャラ */
+
+const characterList = [
+
+{name:"ヒマリ",icon:"👧",job:"お嬢様"},
+{name:"カイ",icon:"👦",job:"努力家"},
+{name:"ユナ",icon:"🧒",job:"天才肌"},
+{name:"ソラ",icon:"🧑",job:"陽キャ"},
+{name:"ミオ",icon:"👩",job:"配信者"},
+{name:"レン",icon:"👨",job:"ゲーマー"}
+
+];
+
+let players = [];
+let currentPlayer = 0;
+
+/* マス */
+
+const cells = [
+
+["👶","誕生","c1"],
+["📚","勉強","c2"],
+["💕","恋","c4"],
+["💸","バイト","c1"],
+["🎓","大学","c3"],
+["💼","就活","c5"],
+["💍","結婚","c4"],
+["🏠","家","c2"],
+["👶","子供","c1"],
+["🏁","ゴール","c6"]
+
+];
+
+/* イベント */
+
+const events = [
+
+{
+title:"💕 気になる人に遭遇！",
+text:"どうする？",
+choices:[
+{label:"話しかける",love:+10,happy:+5},
+{label:"見つめる",love:+3},
+{label:"逃げる",happy:-3},
+{label:"友達に相談",happy:+5}
+]
+},
+
+{
+title:"📚 テスト週間！",
+text:"どうする？",
+choices:[
+{label:"徹夜",study:+15,happy:-10},
+{label:"計画的",study:+10,happy:+5},
+{label:"友達と勉強",study:+8,love:+3},
+{label:"諦める",study:-10}
+]
+}
+
+];
+
+/* キャラ表示 */
+
+function renderCharacters(){
+
+const grid =
+document.getElementById("characterGrid");
+
+characterList.forEach(c=>{
+
+const div =
+document.createElement("div");
+
+div.className = "characterCard";
+
+div.innerHTML = `
+<div class="characterIcon">${c.icon}</div>
+<div class="characterName">${c.name}</div>
+<div class="characterJob">${c.job}</div>
+`;
+
+div.onclick = ()=>{
+
+if(div.classList.contains("selected")){
+
+div.classList.remove("selected");
+
+players =
+players.filter(
+p=>p.name !== c.name
+);
+
+return;
+}
+
+if(players.length >= 2){
+return;
+}
+
+div.classList.add("selected");
+
+players.push({
+
+...c,
+
+money:5,
+study:50,
+love:0,
+happy:50,
+position:0
+
+});
+
+};
+
+grid.appendChild(div);
+
+});
+
+}
+
+renderCharacters();
+
+/* スタート */
+
+function startGame(){
+
+if(players.length < 2){
+
+alert("2人選んで！");
+return;
+}
+
+document.getElementById(
+"characterSelect"
+).style.display = "none";
+
+updatePlayerUI(players[0]);
+
+renderBoard();
+
+}
+
+/* ボード */
+
+function renderBoard(){
+
+const board =
+document.getElementById("board");
+
+board.innerHTML = "";
+
+cells.forEach((cell,index)=>{
+
+const div =
+document.createElement("div");
+
+div.className =
+`cell ${cell[2]}`;
+
+let icons = "";
+
+players.forEach(p=>{
+
+if(p.position===index){
+
+div.classList.add("active");
+
+icons += `
+<div class="playerBubble">
+${p.icon}
+</div>
+`;
+
+}
+
+});
+
+div.innerHTML = `
+<div class="num">${index+1}</div>
+<div class="icon">${cell[0]}</div>
+<div class="label">${cell[1]}</div>
+<div class="playerIcons">${icons}</div>
+`;
+
+board.appendChild(div);
+
+});
+
+}
+
+/* UI */
+
+function updatePlayerUI(player){
+
+document.getElementById(
+"playerName"
+).textContent =
+player.name;
+
+document.getElementById(
+"playerJob"
+).textContent =
+player.job;
+
+document.querySelector(
+".avatar"
+).textContent =
+player.icon;
+
+document.getElementById(
+"money"
+).textContent =
+player.money;
+
+document.getElementById(
+"study"
+).textContent =
+player.study;
+
+document.getElementById(
+"love"
+).textContent =
+player.love;
+
+document.getElementById(
+"happy"
+).textContent =
+player.happy;
+
+}
+
+/* サイコロ */
+
+function rollDice(){
+
+const player =
+players[currentPlayer];
+
+const roll =
+Math.floor(Math.random()*3)+1;
+
+const faces =
+["⚀","⚁","⚂"];
+
+document.getElementById(
+"dice"
+).textContent =
+faces[roll-1];
+
+player.position += roll;
+
+if(player.position >= cells.length-1){
+
+player.position =
+cells.length-1;
+
+document.getElementById(
+"eventTitle"
+).textContent =
+`🏆 ${player.name} がゴール！`;
+
+document.getElementById(
+"eventText"
+).textContent =
+"人生クリア！";
+
+document.getElementById(
+"choices"
+).innerHTML = "";
+
+renderBoard();
+
+return;
+}
+
+const ev =
+events[
+Math.floor(
+Math.random()*events.length
+)
+];
+
+document.getElementById(
+"eventTitle"
+).textContent =
+ev.title;
+
+document.getElementById(
+"eventText"
+).textContent =
+`${player.name}：${ev.text}`;
+
+document.getElementById(
+"eventEffect"
+).innerHTML = "";
+
+const choicesDiv =
+document.getElementById(
+"choices"
+);
+
+choicesDiv.innerHTML = "";
+
+ev.choices.forEach(choice=>{
+
+const btn =
+document.createElement("button");
+
+btn.className =
+"choiceBtn";
+
+btn.textContent =
+choice.label;
+
+btn.onclick = ()=>{
+
+player.money +=
+choice.money || 0;
+
+player.study +=
+choice.study || 0;
+
+player.love +=
+choice.love || 0;
+
+player.happy +=
+choice.happy || 0;
+
+document.getElementById(
+"eventEffect"
+).innerHTML = `
+
+${choice.study ?
+`<div class="effect">
+📚 ${choice.study}
+</div>` : ""}
+
+${choice.love ?
+`<div class="effect">
+💕 ${choice.love}
+</div>` : ""}
+
+${choice.happy ?
+`<div class="effect">
+😊 ${choice.happy}
+</div>` : ""}
+
+`;
+
+renderBoard();
+
+currentPlayer++;
+
+if(currentPlayer >= players.length){
+currentPlayer = 0;
+}
+
+updatePlayerUI(
+players[currentPlayer]
+);
+
+document.getElementById(
+"turnText"
+).textContent =
+`${players[currentPlayer].name}のターン`;
+
+choicesDiv.innerHTML = "";
+
+};
+
+choicesDiv.appendChild(btn);
+
+});
+
+renderBoard();
+
+}
+
+</script>
+
+</body>
+</html>
